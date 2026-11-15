@@ -1,5 +1,7 @@
 # ADR-0007 — Where the contract package lives
 
+> **Superseded on 2026-11-15.** The arXMCP–Lean contract this record belongs to was retired: [derived-alg-geo-lean#1906](https://github.com/chris-dare-dev/derived-alg-geo-lean/pull/1906) removed MathFormalContract, `mfc`, the registry and the attestation records, and [arXMCP#547](https://github.com/chris-dare-dev/arXMCP/pull/547) removed arXMCP's side. Kept as history.
+
 - **Status:** **REOPENED 2026-08-04 (later).** Was "accepted — Option B,
   `arXMCP/contract/`". The evidence the acceptance rested on cannot be found;
   see the amendment at the foot of this file. The decision is **not** replaced

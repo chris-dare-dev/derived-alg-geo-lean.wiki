@@ -1,5 +1,7 @@
 # ADR-0008 — `@[cites]` ships as a shared Lake dependency, not vendored
 
+> **Superseded on 2026-11-15.** The arXMCP–Lean contract this record belongs to was retired: [derived-alg-geo-lean#1906](https://github.com/chris-dare-dev/derived-alg-geo-lean/pull/1906) removed MathFormalContract, `mfc`, the registry and the attestation records, and [arXMCP#547](https://github.com/chris-dare-dev/arXMCP/pull/547) removed arXMCP's side. Kept as history.
+
 - **Status:** accepted
 - **Date:** 2026-08-04 (UTC)
 - **Deciders:** Chris Dare

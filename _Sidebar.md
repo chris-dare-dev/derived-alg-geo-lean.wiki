@@ -26,15 +26,15 @@
 
 **Decision records**
 
-- [ADR-0001 — The seam is cold: files, not runtime ](Decision-ADR-0001-The-Seam-Is-Cold)
-- [ADR-0002 — Identity is minted in the topic repo,](Decision-ADR-0002-Identity-Is-Minted-Here)
-- [ADR-0003 — Elaboration and axiom evidence is pro](Decision-ADR-0003-Evidence-At-The-Environment)
-- [ADR-0004 — The statement registry lives in the t](Decision-ADR-0004-Registry-Lives-In-The-Topic-Repo)
-- [ADR-0005 — Seven axes, four values, no aggregate](Decision-ADR-0005-Trust-Axes)
-- [ADR-0006 — All contract issues are filed on `bri](Decision-ADR-0006-Issue-Localization)
-- [ADR-0007 — Where the contract package lives](Decision-ADR-0007-Contract-Package-Location)
-- [ADR-0008 — `@[cites]` ships as a shared Lake dep](Decision-ADR-0008-Cites-Is-A-Shared-Lake-Dependency)
-- [ADR-0009 — The contract package lives with the e](Decision-ADR-0009-Contract-Package-Lives-With-The-Emitter)
+- [ADR-0001 — The seam is cold: files, not runtime ](Decision-ADR-0001-The-Seam-Is-Cold) (superseded)
+- [ADR-0002 — Identity is minted in the topic repo,](Decision-ADR-0002-Identity-Is-Minted-Here) (superseded)
+- [ADR-0003 — Elaboration and axiom evidence is pro](Decision-ADR-0003-Evidence-At-The-Environment) (superseded)
+- [ADR-0004 — The statement registry lives in the t](Decision-ADR-0004-Registry-Lives-In-The-Topic-Repo) (superseded)
+- [ADR-0005 — Seven axes, four values, no aggregate](Decision-ADR-0005-Trust-Axes) (superseded)
+- [ADR-0006 — All contract issues are filed on `bri](Decision-ADR-0006-Issue-Localization) (superseded)
+- [ADR-0007 — Where the contract package lives](Decision-ADR-0007-Contract-Package-Location) (superseded)
+- [ADR-0008 — `@[cites]` ships as a shared Lake dep](Decision-ADR-0008-Cites-Is-A-Shared-Lake-Dependency) (superseded)
+- [ADR-0009 — The contract package lives with the e](Decision-ADR-0009-Contract-Package-Lives-With-The-Emitter) (superseded)
 - [ADR-0010 — How a dg category is encoded, and whe](Decision-ADR-0010-The-Dg-Encoding-And-The-H0-Seam)
 - [ADR-0011 — Hom-complexes are complexes of abelia](Decision-ADR-0011-Hom-Complexes-Are-Complexes-Of-Abelian-Groups)
 - [ADR-0012 — One Mathlib-style source root](Decision-ADR-0012-One-Mathlib-Style-Source-Root)
@@ -44,7 +44,6 @@
 **Roadmaps**
 
 - [Charge Abstraction](Roadmap-Charge-Abstraction)
-- [Contract V1](Roadmap-Contract-V1)
 - [Dg Enhancements](Roadmap-Dg-Enhancements)
 - [Enriques Torelli](Roadmap-Enriques-Torelli)
 - [Exotic Stability Targets](Roadmap-Exotic-Stability-Targets)

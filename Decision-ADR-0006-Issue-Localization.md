@@ -1,5 +1,7 @@
 # ADR-0006 — All contract issues are filed on `bridgeland-stab-lean`
 
+> **Superseded on 2026-11-15.** The arXMCP–Lean contract this record belongs to was retired: [derived-alg-geo-lean#1906](https://github.com/chris-dare-dev/derived-alg-geo-lean/pull/1906) removed MathFormalContract, `mfc`, the registry and the attestation records, and [arXMCP#547](https://github.com/chris-dare-dev/arXMCP/pull/547) removed arXMCP's side. Kept as history.
+
 - **Status:** accepted (provisional — has an explicit un-park trigger)
 - **Date:** 2026-08-04
 - **Deciders:** Chris Dare
