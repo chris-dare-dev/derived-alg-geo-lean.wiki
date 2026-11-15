@@ -668,7 +668,7 @@ items:
     kind: task
     parent: stacks-and-moduli-dq1
     title: "DQ1.1a: K-injective resolutions in Grothendieck abelian categories"
-    status: planned
+    status: done
     priority: must
     size: L
     summary: "In a Grothendieck abelian category every cochain complex M admits a quasi-isomorphism M ⟶ I that is a monomorphism in each degree, with I K-injective and termwise injective. The construction is functorial in M."
