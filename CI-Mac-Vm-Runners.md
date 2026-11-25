@@ -3,8 +3,8 @@
 Added by the owner on 2026-11-08. Two runners, `chris-mac-vm-runner-1` and
 `chris-mac-vm-runner-2`, run on the owner's Intel MacBook Pro (i9-9880H,
 8 cores and 16 threads, 32 GB, macOS 15.5). Like the Ubuntu runners, they are
-registered only to the private mirror described in
-[the owner lane](CI-Owner-Lane), never to this repository.
+registered only to the `chris-dare-dev-ci` organization of private CI copies
+described in [the owner lane](CI-Owner-Lane), never to this repository.
 
 ## Why a Linux VM
 
@@ -153,12 +153,12 @@ user. The registration token reaches `config.sh` on standard input, never on
 a command line. For `mac-1`:
 
 ```bash
-gh api -X POST repos/chris-dare-dev/derived-alg-geo-lean-ci/actions/runners/registration-token --jq .token \
+gh api -X POST orgs/chris-dare-dev-ci/actions/runners/registration-token --jq .token \
   | limactl shell --workdir / dag-ci -- sudo -u dag-mac-1 -H env -i \
       PATH=/usr/local/bin:/usr/bin:/bin LANG=en_US.UTF-8 HOME=/srv/dag-runners/mac-1/home \
       bash -c 'cd /srv/dag-runners/mac-1 &&
         ACTIONS_RUNNER_INPUT_TOKEN=$(cat) ./config.sh --unattended \
-          --url https://github.com/chris-dare-dev/derived-alg-geo-lean-ci \
+          --url https://github.com/chris-dare-dev-ci --runnergroup Default \
           --name chris-mac-vm-runner-1 \
           --labels owner-ci,owner-mac-vm,chris-mac-vm-runner-1 \
           --work _work --replace'
@@ -193,7 +193,7 @@ loads the agent again in any case.
 Wait until both runners are idle before stopping the VM:
 
 ```bash
-gh api repos/chris-dare-dev/derived-alg-geo-lean-ci/actions/runners \
+gh api orgs/chris-dare-dev-ci/actions/runners \
   --jq '.runners[] | select(.name | startswith("chris-mac-vm")) | "\(.name) \(.status) busy=\(.busy)"'
 ```
 

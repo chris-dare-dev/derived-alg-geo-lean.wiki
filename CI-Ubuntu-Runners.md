@@ -6,10 +6,9 @@
 > [the owner lane](CI-Owner-Lane), with the extra label `owner-ci`. They now
 > run beside two runners on the owner's Mac ([Mac VM runners](CI-Mac-Vm-Runners)).
 > The `gh api repos/chris-dare-dev/derived-alg-geo-lean/actions/runners`
-> inspect command below now correctly returns none; inspect the mirror's
-> runners with
-> `gh api repos/chris-dare-dev/derived-alg-geo-lean-ci/actions/runners`
-> instead. "Not instructions to re-register these runners" still holds for this
+> inspect command below now correctly returns none. Since 2026-11-25 they are
+> registered to the `chris-dare-dev-ci` organization instead; inspect them with
+> `gh api orgs/chris-dare-dev-ci/actions/runners`. "Not instructions to re-register these runners" still holds for this
 > repository.
 
 The owner retired the Windows workstation setup on 2026-09-21 and authorized

@@ -17,12 +17,22 @@ that asks for `self-hosted` gets no runner and stays queued. Check it with:
 gh api repos/chris-dare-dev/derived-alg-geo-lean/actions/runners --jq .total_count   # must print 0
 ```
 
-The owner's runners are registered only to the **private** repository
-`chris-dare-dev/derived-alg-geo-lean-ci`. Only accounts with write access to a
-private repository can trigger its workflows, which makes this the
-provider-enforced runner boundary the cutover requires. Outside contributors
-are unaffected: their pull requests here run on hosted runners, which are free
-for a public repository, and forks run on their own hosted runners.
+The owner's runners are registered only to the organization
+[`chris-dare-dev-ci`](https://github.com/chris-dare-dev-ci), which holds
+nothing but **private** CI copies of the owner's Lean repositories, among them
+`chris-dare-dev-ci/derived-alg-geo-lean-ci`. Only accounts with write access
+to a private repository can trigger its workflows, which makes this the
+provider-enforced runner boundary the cutover requires. The organization's
+`Default` runner group also refuses public repositories; check both with:
+
+```bash
+gh api orgs/chris-dare-dev-ci/actions/runner-groups --jq '.runner_groups[] | "\(.name) public=\(.allows_public_repositories)"'   # must print public=false
+gh api orgs/chris-dare-dev-ci/repos --jq '.[] | select(.private | not) | .name'                                                  # must print nothing
+```
+
+Outside contributors are unaffected: their pull requests here run on hosted
+runners, which are free for a public repository, and forks run on their own
+hosted runners.
 
 ## Routing
 
@@ -37,7 +47,7 @@ runs-on: ${{ vars.OWNER_CI_RUNS_ON && fromJSON(vars.OWNER_CI_RUNS_ON) || 'ubuntu
 | --- | --- | --- |
 | `chris-dare-dev/derived-alg-geo-lean` (public) | unset | `ubuntu-latest` |
 | any fork, and fork pull requests (they read the base repository's variables) | unset | `ubuntu-latest` |
-| `chris-dare-dev/derived-alg-geo-lean-ci` (private) | `["self-hosted","owner-ci"]` | the owner's runners |
+| `chris-dare-dev-ci/derived-alg-geo-lean-ci` (private) | `["self-hosted","owner-ci"]` | the owner's runners |
 
 `cache-warm.yml` and `docs.yml` skip their jobs when the variable is set. In
 the mirror nothing reads the hosted Linux cache, the Pages site is not
@@ -54,7 +64,11 @@ with jobs queued for a runner that isn't there, but it stops CI for everyone.
 
 ## Runners
 
-Six runners, all registered to the mirror on 2026-11-08:
+Six runners, registered to the mirror on 2026-11-08 and moved to the
+`chris-dare-dev-ci` organization on 2026-11-25. They serve every private CI
+copy in it, so a job here can wait behind one from another repository, such as
+`chris-dare-dev-ci/k3-spherical-twists-ci`. Each runner keeps a separate
+workspace, and a separate `.lake`, for each repository it has built.
 
 | Host | Runners | Labels | Notes |
 | --- | --- | --- | --- |
@@ -119,8 +133,9 @@ The mirror is a second remote on the owner's checkout. Push a branch there and
 dispatch CI on it:
 
 ```bash
+git remote add ci https://github.com/chris-dare-dev-ci/derived-alg-geo-lean-ci.git   # once
 git push ci <branch>
-gh workflow run ci.yml --ref <branch> -R chris-dare-dev/derived-alg-geo-lean-ci
+gh workflow run ci.yml --ref <branch> -R chris-dare-dev-ci/derived-alg-geo-lean-ci
 ```
 
 Keep the mirror's `main` equal to this repository's, because the roadmap
@@ -171,14 +186,32 @@ this routing is on `main`, then run these in order, so that no job falls back
 to hosted minutes:
 
 ```bash
-gh variable set OWNER_CI_RUNS_ON -R chris-dare-dev/derived-alg-geo-lean-ci --body '["self-hosted","owner-ci"]'
+gh variable set OWNER_CI_RUNS_ON -R chris-dare-dev-ci/derived-alg-geo-lean-ci --body '["self-hosted","owner-ci"]'
 git push ci origin/main:main
-gh api -X PUT repos/chris-dare-dev/derived-alg-geo-lean-ci/actions/permissions -F enabled=true -f allowed_actions=all
+gh api -X PUT repos/chris-dare-dev-ci/derived-alg-geo-lean-ci/actions/permissions -F enabled=true -f allowed_actions=all
 ```
 
 To roll back, disable Actions in the mirror (`-F enabled=false`). This
 repository is unaffected either way. Do not re-register any runner to this
 repository as a rollback; that reopens the path the cutover closed.
+
+## Adding another repository
+
+Any of the owner's Lean repositories can use the same runners. For a public
+repository `<repo>`:
+
+1. Route its Lean job with the `runs-on` expression above, and keep `.lake`
+   with `clean: false` plus a reset that runs `git clean -ffdx -e .lake`.
+   Guard every job that must not run on the owner's runners with
+   `if: ${{ !vars.OWNER_CI_RUNS_ON }}`, so the copy bills no hosted minutes.
+2. Create `chris-dare-dev-ci/<repo>-ci` as a private repository, turn its
+   Actions off, set `OWNER_CI_RUNS_ON`, push `main`, then turn Actions on, in
+   the order shown above for this mirror.
+3. Never register a runner to `<repo>` itself, and never make a repository in
+   the organization public.
+
+A private repository can move into the organization and use the runners
+directly, without a copy.
 
 ---
 _Exported from `docs/ci/owner-lane.md` at the commit that removed it from the tree._
