@@ -11,6 +11,62 @@
 > `gh api orgs/chris-dare-dev-ci/actions/runners`. "Not instructions to re-register these runners" still holds for this
 > repository.
 
+## Isolation, since 2026-11-25
+
+The four runners no longer run as the owner's account. Each runs as its own
+system user (`ghr-main`, `ghr-general-1`..`-3`, no login shell, no sudo) from
+`/srv/github-runners/<name>/` (mode 700), under the system unit
+`/etc/systemd/system/github-runner@.service` in `github-runners.slice`. The
+CPU, memory and thread limits are those in the next section. The unit adds:
+
+```ini
+ProtectHome=tmpfs
+ProtectSystem=strict
+ReadWritePaths=/srv/github-runners/%i
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RemoveIPC=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+IPAddressAllow=127.0.0.53/32
+IPAddressDeny=127.0.0.0/8 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/4 240.0.0.0/4 ::/0
+```
+
+A job therefore cannot see `/home` or `/run/user` (the owner's files, keyring,
+session bus and SSH agent), cannot write outside its own tree or read another
+runner's, and reaches only the internet over IPv4 and the DNS stub: no LAN, no
+Tailscale, no loopback services, no IPv6 (LAN hosts have global IPv6
+addresses). `RestrictSUIDSGID` is left off: under systemd 259 it makes `mkdir`
+fail with ENOSYS, which breaks `tar` in every job, and `NoNewPrivileges`
+already voids setuid bits.
+
+On 2026-11-25 a probe job on each of the six owner runners tried to read the
+owner's `gh` config and SSH keys, any user's SSH keys, session buses and
+agents, another runner's tree and `sudo`, and to connect to the Intel Mac
+(Tailscale and LAN IPv6), this host (Tailscale, LAN, loopback), the router and,
+from the Mac VM, the Mac host. Every attempt was refused, and
+`https://github.com` answered 200 on every runner.
+
+```bash
+systemctl status 'github-runner@*'
+journalctl -u github-runner@main -n 80
+sudo systemctl restart github-runner@general-1    # only when that runner is idle
+```
+
+The user services `dag-runner@*` are retired; their unit files are kept in
+`~/.config/systemd/user/retired-dag-runners/`.
+
 The owner retired the Windows workstation setup on 2026-09-21 and authorized
 four runners on the personal Ubuntu PC. Windows is no longer a required
 platform for this repository. This operator-directed replacement is distinct
@@ -114,8 +170,9 @@ check among cooperating processes, not a barrier against later same-account
 mutation. It refuses ambiguous bind-mounted worktree ancestry rather than
 repointing or repairing it.
 
-The user services invoke the runner's `runsvc.sh` entrypoint and restart after
-failures. User lingering makes them start at boot and survive logout. Inspect:
+Until 2026-11-25 the runners were user services, which invoked the runner's
+`runsvc.sh` entrypoint and restarted after failures; user lingering made them
+start at boot and survive logout. They were inspected with:
 
 ```bash
 systemctl --user status dag-runner@main dag-runner@general-{1,2,3}
@@ -125,15 +182,16 @@ gh api repos/chris-dare-dev/derived-alg-geo-lean/actions/runners
 ```
 
 Services intentionally use runner-owned HOME values and a minimal PATH; the
-owner's gh keyring/config and personal Lean installation are not copied. Jobs
-still run as the same Unix account: separate directories and cgroup budgets
-are operational isolation, not a security boundary against hostile code.
+owner's gh keyring/config and personal Lean installation are not copied. Until
+2026-11-25 jobs still ran as the same Unix account, so separate directories and
+cgroup budgets were operational isolation, not a security boundary; see
+[Isolation](#isolation-since-2026-11-25) for the boundary that replaced it.
 
 ## Operation and recovery
 
 Wait for an idle runner before stopping or changing its service. On a failed
 job, inspect its log and service memory events; do not erase a sibling's state.
-Stop/start a specific service with `systemctl --user stop/start dag-runner@NAME`.
+Stop/start a specific service with `sudo systemctl stop/start github-runner@NAME`.
 Systemd's control-group shutdown reaps that service's child processes. Runner
 auto-updates retain the same directory and service identity.
 

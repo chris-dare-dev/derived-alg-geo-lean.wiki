@@ -22,13 +22,27 @@ The owner's runners are registered only to the organization
 nothing but **private** CI copies of the owner's Lean repositories, among them
 `chris-dare-dev-ci/derived-alg-geo-lean-ci`. Only accounts with write access
 to a private repository can trigger its workflows, which makes this the
-provider-enforced runner boundary the cutover requires. The organization's
-`Default` runner group also refuses public repositories; check both with:
+provider-enforced runner boundary the cutover requires. The owner is the
+organization's only member, and its repositories have no other collaborators,
+deploy keys, webhooks, secrets or installed apps. The organization's `Default`
+runner group refuses public repositories and serves only the repositories
+added to it, so a new repository gets no runner until it is added. Only
+GitHub-owned actions and `leanprover/lean-action` may run, workflows from
+forks never run, and `GITHUB_TOKEN` is read-only. Check with:
 
 ```bash
-gh api orgs/chris-dare-dev-ci/actions/runner-groups --jq '.runner_groups[] | "\(.name) public=\(.allows_public_repositories)"'   # must print public=false
-gh api orgs/chris-dare-dev-ci/repos --jq '.[] | select(.private | not) | .name'                                                  # must print nothing
+gh api orgs/chris-dare-dev-ci/actions/runner-groups --jq '.runner_groups[] | "\(.name) visibility=\(.visibility) public=\(.allows_public_repositories)"'   # must print visibility=selected public=false
+gh api orgs/chris-dare-dev-ci/actions/runner-groups/1/repositories --jq '[.repositories[].name]'                                               # the CI copies only
+gh api orgs/chris-dare-dev-ci/repos --jq '.[] | select(.private | not) | .name'                                                                  # must print nothing
+gh api orgs/chris-dare-dev-ci/members --jq '[.[].login]'                                                                                         # the owner only
 ```
+
+On the hosts, a job cannot reach the owner's files, credentials, other
+runners, the home network or Tailscale; see
+[the Ubuntu runner isolation](CI-Ubuntu-Runners#isolation-since-2026-11-25) and
+[the Mac VM](CI-Mac-Vm-Runners). Anything that can push to a CI copy still
+decides what runs, so the owner's GitHub sign-in (with 2FA) and the `gh`
+tokens on the owner's machines are what the boundary rests on.
 
 Outside contributors are unaffected: their pull requests here run on hosted
 runners, which are free for a public repository, and forks run on their own
@@ -207,7 +221,11 @@ repository `<repo>`:
 2. Create `chris-dare-dev-ci/<repo>-ci` as a private repository, turn its
    Actions off, set `OWNER_CI_RUNS_ON`, push `main`, then turn Actions on, in
    the order shown above for this mirror.
-3. Never register a runner to `<repo>` itself, and never make a repository in
+3. Add it to the runner group, which serves only the repositories listed:
+   `gh api -X PUT orgs/chris-dare-dev-ci/actions/runner-groups/1/repositories/$(gh api repos/chris-dare-dev-ci/<repo>-ci --jq .id)`.
+   If its workflows use an action other than GitHub's own or
+   `leanprover/lean-action`, add that action to the organization's allow-list.
+4. Never register a runner to `<repo>` itself, and never make a repository in
    the organization public.
 
 A private repository can move into the organization and use the runners
