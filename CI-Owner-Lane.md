@@ -17,22 +17,25 @@ that asks for `self-hosted` gets no runner and stays queued. Check it with:
 gh api repos/chris-dare-dev/derived-alg-geo-lean/actions/runners --jq .total_count   # must print 0
 ```
 
-The owner's runners are registered only to the organization
-[`chris-dare-dev-ci`](https://github.com/chris-dare-dev-ci), which holds
-nothing but **private** CI copies of the owner's Lean repositories, among them
-`chris-dare-dev-ci/derived-alg-geo-lean-ci`. Only accounts with write access
-to a private repository can trigger its workflows, which makes this the
-provider-enforced runner boundary the cutover requires. The owner is the
-organization's only member, and its repositories have no other collaborators,
-deploy keys, webhooks, secrets or installed apps. The organization's `Default`
-runner group refuses public repositories and serves only the repositories
-added to it, so a new repository gets no runner until it is added. Only
-GitHub-owned actions and `leanprover/lean-action` may run, workflows from
-forks never run, and `GITHUB_TOKEN` is read-only. Check with:
+The owner's runners are registered to the organization
+[`chris-dare-dev-ci`](https://github.com/chris-dare-dev-ci). Its
+`Default` runner group is reserved for selected private repositories,
+including the literature mirror `chris-dare-dev-ci/derived-alg-geo-lean-ci`.
+Only the owner's personal account, `chris-dare-dev`, should have permission
+to submit work to this pool. Check organization membership, repository and
+team write access, and the repository selection on the runner group whenever
+access changes.
+
+Private CI jobs can use scoped credentials to read the dependencies they
+build. Audit the repository and environment permissions and the repositories
+each credential can read. Record credential ownership and revocation instructions
+privately. The mirror allows GitHub-owned actions and `leanprover/lean-action`,
+disables workflows from forks and gives the default workflow token read access.
+Use these commands to check the organization settings.
 
 ```bash
 gh api orgs/chris-dare-dev-ci/actions/runner-groups --jq '.runner_groups[] | "\(.name) visibility=\(.visibility) public=\(.allows_public_repositories)"'   # must print visibility=selected public=false
-gh api orgs/chris-dare-dev-ci/actions/runner-groups/1/repositories --jq '[.repositories[].name]'                                               # the CI copies only
+gh api orgs/chris-dare-dev-ci/actions/runner-groups/1/repositories --jq '[.repositories[].name]'                                               # approved private CI repositories
 gh api orgs/chris-dare-dev-ci/repos --jq '.[] | select(.private | not) | .name'                                                                  # must print nothing
 gh api orgs/chris-dare-dev-ci/members --jq '[.[].login]'                                                                                         # the owner only
 ```
@@ -79,8 +82,9 @@ with jobs queued for a runner that isn't there, but it stops CI for everyone.
 ## Runners
 
 Six runners, registered to the mirror on 2026-11-08 and moved to the
-`chris-dare-dev-ci` organization on 2026-11-25. They serve every private CI
-copy in it, so a job here can wait behind one from another repository, such as
+`chris-dare-dev-ci` organization on 2026-11-25. They serve the private
+repositories selected for their runner group, so a job here can wait behind
+one from another repository, such as
 `chris-dare-dev-ci/k3-spherical-twists-ci`. Each runner keeps a separate
 workspace, and a separate `.lake`, for each repository it has built.
 
